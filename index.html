@@ -1,0 +1,467 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>전산회계 공부 체크 앱</title>
+  <meta name="theme-color" content="#111827" />
+  <style>
+    :root{
+      --bg:#f3f4f6;
+      --card:#ffffff;
+      --text:#111827;
+      --sub:#6b7280;
+      --line:#e5e7eb;
+      --primary:#2563eb;
+      --primary-soft:#dbeafe;
+      --good:#059669;
+      --good-soft:#d1fae5;
+      --warn:#f59e0b;
+      --warn-soft:#fef3c7;
+      --shadow:0 10px 30px rgba(17,24,39,.08);
+      --radius:22px;
+    }
+    *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+    html,body{margin:0;padding:0;background:var(--bg);color:var(--text);font-family:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Noto Sans KR",sans-serif}
+    body{padding:env(safe-area-inset-top) 16px calc(24px + env(safe-area-inset-bottom))}
+    .app{max-width:760px;margin:0 auto}
+    .header{padding:12px 2px 8px}
+    .eyebrow{font-size:13px;color:var(--sub);margin-bottom:8px}
+    h1{margin:0;font-size:32px;line-height:1.2;font-weight:800}
+    .subtitle{margin:10px 0 0;color:var(--sub);font-size:15px;line-height:1.5}
+    .dday{
+      margin-top:14px; display:inline-flex; gap:8px; align-items:center;
+      background:#111827; color:white; padding:10px 14px; border-radius:999px; font-weight:700; font-size:14px;
+      box-shadow:var(--shadow);
+    }
+    .grid{display:grid;gap:14px;margin-top:16px}
+    .card{
+      background:var(--card); border-radius:var(--radius); box-shadow:var(--shadow); padding:18px;
+    }
+    .card h2{margin:0 0 14px;font-size:22px}
+    .row{display:grid;gap:12px}
+    .date-box{
+      display:flex;align-items:center;justify-content:space-between;gap:12px;
+      padding:14px;border:1px solid var(--line);border-radius:18px;background:#fafafa
+    }
+    .date-box .label{font-size:14px;color:var(--sub)}
+    .date-box input[type="date"]{
+      font-size:16px;padding:10px 12px;border:1px solid var(--line);border-radius:14px;background:white;min-width:170px
+    }
+    .switch{
+      display:flex;align-items:center;justify-content:space-between;gap:14px;
+      padding:16px;border:1px solid var(--line);border-radius:18px;background:#fff
+    }
+    .switch .text-wrap{display:flex;flex-direction:column;gap:4px}
+    .switch .title{font-size:18px;font-weight:700}
+    .switch .desc{font-size:13px;color:var(--sub)}
+    .switch input{width:24px;height:24px}
+    label.block{display:block;font-size:15px;font-weight:700;margin-bottom:8px}
+    input[type="number"], textarea{
+      width:100%; border:1px solid var(--line); border-radius:16px; padding:14px 16px;
+      font-size:17px; outline:none; background:#fff;
+    }
+    input[type="number"]:focus, textarea:focus, input[type="date"]:focus{border-color:var(--primary)}
+    textarea{min-height:104px; resize:vertical}
+    .progress-wrap{margin-top:6px}
+    .progress-top{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px}
+    .progress-top strong{font-size:18px}
+    .progress-bar{
+      width:100%; height:14px; background:#e5e7eb; border-radius:999px; overflow:hidden;
+    }
+    .progress-fill{
+      height:100%; width:0%; background:linear-gradient(90deg, var(--primary), #60a5fa); transition:width .2s ease;
+    }
+    .goal{
+      display:grid; grid-template-columns:1fr auto; gap:10px; align-items:end;
+    }
+    .pill-note{
+      margin-top:12px; padding:10px 12px; border-radius:14px; background:var(--primary-soft); color:#1e3a8a; font-size:14px; font-weight:600;
+    }
+    .stats{
+      display:grid; grid-template-columns:repeat(2,1fr); gap:12px;
+    }
+    .stat{
+      padding:16px; border-radius:18px; background:#fafafa; border:1px solid var(--line);
+    }
+    .stat .k{font-size:13px;color:var(--sub);margin-bottom:6px}
+    .stat .v{font-size:28px;font-weight:800}
+    .calendar-head{
+      display:flex; align-items:center; justify-content:space-between; margin-bottom:12px;
+    }
+    .calendar-title{font-size:18px;font-weight:800}
+    .mini-calendar{
+      display:grid; grid-template-columns:repeat(7,1fr); gap:8px;
+    }
+    .dow,.day{
+      text-align:center; font-size:13px;
+    }
+    .dow{color:var(--sub); font-weight:700; padding:4px 0}
+    .day{
+      background:#fafafa; border:1px solid var(--line); border-radius:14px; padding:10px 0; min-height:48px;
+      display:flex; flex-direction:column; align-items:center; justify-content:center; gap:4px;
+    }
+    .day.empty{visibility:hidden}
+    .day.done{background:var(--good-soft); border-color:#a7f3d0}
+    .day.meditated:not(.done){background:var(--warn-soft); border-color:#fde68a}
+    .day.today{outline:2px solid var(--primary)}
+    .dot{width:8px;height:8px;border-radius:999px;background:var(--good)}
+    .legend{display:flex;gap:14px;flex-wrap:wrap;margin-top:12px;color:var(--sub);font-size:13px}
+    .legend span{display:inline-flex;align-items:center;gap:6px}
+    .legend i{width:10px;height:10px;border-radius:999px;display:inline-block}
+    .actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:12px}
+    button{
+      border:none; border-radius:16px; padding:14px 16px; font-size:16px; font-weight:800; cursor:pointer;
+    }
+    .btn-primary{background:var(--primary);color:#fff}
+    .btn-secondary{background:#eef2ff;color:#3730a3}
+    .btn-danger{background:#fee2e2;color:#b91c1c}
+    .footer{margin-top:16px;color:var(--sub);font-size:13px;text-align:center}
+    @media (max-width:640px){
+      h1{font-size:28px}
+      .stats{grid-template-columns:1fr 1fr}
+      .goal{grid-template-columns:1fr}
+      .date-box{align-items:flex-start;flex-direction:column}
+      .date-box input[type="date"]{width:100%}
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <div class="header">
+      <div class="eyebrow">전산회계 1급 · 아이패드용</div>
+      <h1>공부 체크 앱</h1>
+      <p class="subtitle">오늘 공부했는지, 몇 분 했는지, 명상했는지 간단하게 기록하세요.</p>
+      <div class="dday" id="dday">시험까지 계산 중...</div>
+    </div>
+
+    <div class="grid">
+      <section class="card">
+        <h2>오늘 기록</h2>
+        <div class="row">
+          <div class="date-box">
+            <div>
+              <div class="label">기록 날짜</div>
+              <strong id="prettyDate">-</strong>
+            </div>
+            <input type="date" id="entryDate" />
+          </div>
+
+          <div class="switch">
+            <div class="text-wrap">
+              <div class="title">오늘 공부함</div>
+              <div class="desc">오늘 공부를 했다면 체크</div>
+            </div>
+            <input type="checkbox" id="studyCheck" />
+          </div>
+
+          <div class="switch">
+            <div class="text-wrap">
+              <div class="title">명상함</div>
+              <div class="desc">짧게라도 명상했다면 체크</div>
+            </div>
+            <input type="checkbox" id="meditationCheck" />
+          </div>
+
+          <div>
+            <label class="block" for="studyTime">공부시간 (분)</label>
+            <input type="number" id="studyTime" min="0" step="1" inputmode="numeric" placeholder="예: 90" />
+          </div>
+
+          <div class="goal">
+            <div>
+              <label class="block" for="goalTime">오늘 목표 공부시간 (분)</label>
+              <input type="number" id="goalTime" min="0" step="10" inputmode="numeric" placeholder="예: 90" />
+            </div>
+            <div class="pill-note" id="goalStatus">목표시간을 입력해보세요</div>
+          </div>
+
+          <div>
+            <label class="block" for="memo">한줄 메모</label>
+            <textarea id="memo" placeholder="오늘 느낌이나 짧은 메모"></textarea>
+          </div>
+
+          <div class="progress-wrap">
+            <div class="progress-top">
+              <strong id="progressText">오늘 진행률 0%</strong>
+              <span id="progressSub">아직 기록 전</span>
+            </div>
+            <div class="progress-bar">
+              <div class="progress-fill" id="progressFill"></div>
+            </div>
+          </div>
+
+          <div class="actions">
+            <button class="btn-primary" id="saveBtn">지금 저장</button>
+            <button class="btn-secondary" id="todayBtn">오늘로 이동</button>
+            <button class="btn-danger" id="resetBtn">이 날짜 기록 초기화</button>
+          </div>
+        </div>
+      </section>
+
+      <section class="card">
+        <h2>기록 요약</h2>
+        <div class="stats">
+          <div class="stat"><div class="k">누적 공부시간</div><div class="v" id="totalTime">0분</div></div>
+          <div class="stat"><div class="k">총 공부한 날</div><div class="v" id="studyDays">0일</div></div>
+          <div class="stat"><div class="k">연속 공부일수</div><div class="v" id="streak">0일</div></div>
+          <div class="stat"><div class="k">명상한 날</div><div class="v" id="meditationDays">0일</div></div>
+        </div>
+      </section>
+
+      <section class="card">
+        <div class="calendar-head">
+          <div class="calendar-title" id="calendarTitle">월간 기록</div>
+        </div>
+        <div class="mini-calendar" id="miniCalendar"></div>
+        <div class="legend">
+          <span><i style="background:#059669"></i> 공부함</span>
+          <span><i style="background:#f59e0b"></i> 명상만 함</span>
+          <span><i style="background:#2563eb"></i> 오늘</span>
+        </div>
+      </section>
+    </div>
+
+    <div class="footer">홈 화면에 추가하면 앱처럼 쓸 수 있습니다.</div>
+  </div>
+
+  <script>
+    const STORAGE_KEY = "accountingStudyTrackerV2";
+    const EXAM_DATE = "2026-04-04";
+
+    const state = JSON.parse(localStorage.getItem(STORAGE_KEY)) || {
+      goalTimeDefault: 90,
+      entries: {}
+    };
+
+    const entryDate = document.getElementById("entryDate");
+    const prettyDate = document.getElementById("prettyDate");
+    const studyCheck = document.getElementById("studyCheck");
+    const meditationCheck = document.getElementById("meditationCheck");
+    const studyTime = document.getElementById("studyTime");
+    const goalTime = document.getElementById("goalTime");
+    const goalStatus = document.getElementById("goalStatus");
+    const memo = document.getElementById("memo");
+    const progressText = document.getElementById("progressText");
+    const progressSub = document.getElementById("progressSub");
+    const progressFill = document.getElementById("progressFill");
+    const totalTimeEl = document.getElementById("totalTime");
+    const studyDaysEl = document.getElementById("studyDays");
+    const streakEl = document.getElementById("streak");
+    const meditationDaysEl = document.getElementById("meditationDays");
+    const saveBtn = document.getElementById("saveBtn");
+    const todayBtn = document.getElementById("todayBtn");
+    const resetBtn = document.getElementById("resetBtn");
+    const ddayEl = document.getElementById("dday");
+    const miniCalendar = document.getElementById("miniCalendar");
+    const calendarTitle = document.getElementById("calendarTitle");
+
+    const todayStr = toDateStr(new Date());
+    entryDate.value = todayStr;
+
+    function toDateStr(date){
+      const y = date.getFullYear();
+      const m = String(date.getMonth()+1).padStart(2,"0");
+      const d = String(date.getDate()).padStart(2,"0");
+      return `${y}-${m}-${d}`;
+    }
+
+    function prettyKoreanDate(str){
+      const [y,m,d] = str.split("-").map(Number);
+      const weekdays = ["일","월","화","수","목","금","토"];
+      const dt = new Date(y, m-1, d);
+      return `${y}년 ${m}월 ${d}일 (${weekdays[dt.getDay()]})`;
+    }
+
+    function daysBetween(a,b){
+      const one = new Date(a + "T00:00:00");
+      const two = new Date(b + "T00:00:00");
+      return Math.floor((two - one) / 86400000);
+    }
+
+    function calcDday(){
+      const diff = daysBetween(todayStr, EXAM_DATE);
+      if (diff > 0) ddayEl.textContent = `시험까지 D-${diff}`;
+      else if (diff === 0) ddayEl.textContent = `오늘 시험일입니다`;
+      else ddayEl.textContent = `시험일이 지났습니다`;
+    }
+
+    function getCurrentEntry(){
+      const d = entryDate.value;
+      return state.entries[d] || {
+        study:false,
+        meditation:false,
+        studyTime:0,
+        goalTime: state.goalTimeDefault || 90,
+        memo:""
+      };
+    }
+
+    function setCurrentEntry(entry){
+      state.entries[entryDate.value] = entry;
+      state.goalTimeDefault = Number(entry.goalTime) || state.goalTimeDefault || 90;
+    }
+
+    function renderEntry(){
+      const e = getCurrentEntry();
+      prettyDate.textContent = prettyKoreanDate(entryDate.value);
+      studyCheck.checked = !!e.study;
+      meditationCheck.checked = !!e.meditation;
+      studyTime.value = e.studyTime ? e.studyTime : "";
+      goalTime.value = e.goalTime ? e.goalTime : (state.goalTimeDefault || 90);
+      memo.value = e.memo || "";
+      renderProgress();
+      renderStats();
+      renderCalendar();
+    }
+
+    function collectEntry(){
+      return {
+        study: studyCheck.checked,
+        meditation: meditationCheck.checked,
+        studyTime: Math.max(0, Number(studyTime.value) || 0),
+        goalTime: Math.max(0, Number(goalTime.value) || 0),
+        memo: memo.value.trim()
+      };
+    }
+
+    function save(){
+      setCurrentEntry(collectEntry());
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      renderProgress();
+      renderStats();
+      renderCalendar();
+    }
+
+    function resetCurrentDate(){
+      delete state.entries[entryDate.value];
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      renderEntry();
+    }
+
+    function renderProgress(){
+      const e = collectEntry();
+      let progress = 0;
+      if (e.study) progress += 40;
+      if (e.studyTime > 0) progress += 30;
+      if (e.meditation) progress += 20;
+      if (e.memo.length > 0) progress += 10;
+
+      progressText.textContent = `오늘 진행률 ${progress}%`;
+      progressFill.style.width = `${progress}%`;
+
+      const goal = e.goalTime || 0;
+      if (goal > 0) {
+        const rate = Math.min(999, Math.round((e.studyTime / goal) * 100));
+        goalStatus.textContent = `${e.studyTime}분 / ${goal}분 · 목표 달성률 ${rate}%`;
+        if (e.studyTime >= goal) {
+          progressSub.textContent = "목표시간 달성";
+        } else if (e.studyTime > 0) {
+          progressSub.textContent = `목표까지 ${goal - e.studyTime}분 남음`;
+        } else {
+          progressSub.textContent = "공부시간 입력 전";
+        }
+      } else {
+        goalStatus.textContent = "목표시간을 입력해보세요";
+        progressSub.textContent = e.study || e.meditation || e.memo ? "기록 중" : "아직 기록 전";
+      }
+    }
+
+    function renderStats(){
+      const entries = Object.entries(state.entries).sort((a,b)=>a[0].localeCompare(b[0]));
+      let totalTime = 0, studyDays = 0, meditationDays = 0;
+
+      entries.forEach(([,e])=>{
+        totalTime += Number(e.studyTime) || 0;
+        if (e.study) studyDays += 1;
+        if (e.meditation) meditationDays += 1;
+      });
+
+      let streak = 0;
+      let cursor = todayStr;
+
+      while (true) {
+        const e = state.entries[cursor];
+        if (e && e.study) {
+          streak += 1;
+          const prev = new Date(cursor + "T00:00:00");
+          prev.setDate(prev.getDate() - 1);
+          cursor = toDateStr(prev);
+        } else {
+          break;
+        }
+      }
+
+      const hour = Math.floor(totalTime / 60);
+      const min = totalTime % 60;
+      totalTimeEl.textContent = `${hour}시간 ${min}분`;
+      studyDaysEl.textContent = `${studyDays}일`;
+      streakEl.textContent = `${streak}일`;
+      meditationDaysEl.textContent = `${meditationDays}일`;
+    }
+
+    function renderCalendar(){
+      const [y,m] = entryDate.value.split("-").map(Number);
+      calendarTitle.textContent = `${y}년 ${m}월 기록`;
+
+      miniCalendar.innerHTML = "";
+      ["일","월","화","수","목","금","토"].forEach(d=>{
+        const el = document.createElement("div");
+        el.className = "dow";
+        el.textContent = d;
+        miniCalendar.appendChild(el);
+      });
+
+      const first = new Date(y, m-1, 1);
+      const startDay = first.getDay();
+      const lastDate = new Date(y, m, 0).getDate();
+
+      for (let i=0;i<startDay;i++){
+        const empty = document.createElement("div");
+        empty.className = "day empty";
+        miniCalendar.appendChild(empty);
+      }
+
+      for (let d=1; d<=lastDate; d++){
+        const dateStr = `${y}-${String(m).padStart(2,"0")}-${String(d).padStart(2,"0")}`;
+        const e = state.entries[dateStr];
+        const day = document.createElement("div");
+        day.className = "day";
+        if (e?.study) day.classList.add("done");
+        else if (e?.meditation) day.classList.add("meditated");
+        if (dateStr === todayStr) day.classList.add("today");
+
+        const num = document.createElement("div");
+        num.textContent = d;
+        day.appendChild(num);
+
+        if (e?.study) {
+          const dot = document.createElement("div");
+          dot.className = "dot";
+          day.appendChild(dot);
+        }
+
+        day.addEventListener("click", ()=>{
+          entryDate.value = dateStr;
+          renderEntry();
+        });
+
+        miniCalendar.appendChild(day);
+      }
+    }
+
+    entryDate.addEventListener("change", renderEntry);
+    [studyCheck, meditationCheck].forEach(el => el.addEventListener("change", save));
+    [studyTime, goalTime, memo].forEach(el => el.addEventListener("input", save));
+    saveBtn.addEventListener("click", save);
+    todayBtn.addEventListener("click", ()=>{
+      entryDate.value = todayStr;
+      renderEntry();
+    });
+    resetBtn.addEventListener("click", resetCurrentDate);
+
+    calcDday();
+    renderEntry();
+  </script>
+</body>
+</html>
